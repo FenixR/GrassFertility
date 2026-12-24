@@ -1,0 +1,12 @@
+{
+  "type": "code",
+  "modid": "tallgrassforfertility",
+  "name": "Tall Grass For Fertility",
+  "authors": ["FNXR"],
+  "description": "Tall grass height matches underlying soil fertility during worldgen and regrowth after being cut.",
+  "version": "1.0.0",
+  "side": "Server",
+  "dependencies": {
+    "game": "1.22.0"
+  }
+}

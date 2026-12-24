@@ -1,0 +1,12 @@
+bin/
+obj/
+temp/
+logs/
+docs/
+*.zip
+.vs/
+.vscode/
+*.user
+TestResults/
+.metrics/
+target/
