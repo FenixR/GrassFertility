@@ -1,6 +1,6 @@
 # Core — TallGrassForFertility
 
-Server-side Vintage Story C# code mod (`modid: "tallgrassforfertility"`, `side: "Server"`, `authors: ["FNXR"]`).
+Vintage Story C# code mod (`modid: "tallgrassforfertility"`, `side: "Universal"`, `ShouldLoad => forSide == EnumAppSide.Server`, `authors: ["FNXR"]`).
 
 ## Scope & Invariants
 - Adjusts `tallgrass-*` height to match underlying **`soil-*`** (`BlockSoil`) fertility ONLY.
@@ -20,10 +20,10 @@ Server-side Vintage Story C# code mod (`modid: "tallgrassforfertility"`, `side: 
 | `high` | Terra preta | 300 | `verytall` | `verytall` |
 
 ## Source Map
-- `TallGrassForFertility/modinfo.json` — mod metadata.
-- `TallGrassForFertility/TallGrassForFertility.csproj` — `net10.0` project referencing `$(VINTAGE_STORY)`.
+- `TallGrassForFertility/modinfo.json` — mod metadata (`side: "Universal"` avoids singleplayer `SIDE-DISABLED` warning while staying server-only at runtime).
+- `TallGrassForFertility/TallGrassForFertility.csproj` — `net10.0` project referencing `$(VINTAGE_STORY)`, auto-packages `TallGrassForFertility.zip` on Release build.
 - `TallGrassForFertility/src/FertilityGrassMapper.cs` — pure static mapping/capping helper.
-- `TallGrassForFertility/src/TallGrassForFertilityModSystem.cs` — server-only `ModSystem` & Harmony patches.
-- `TallGrassForFertility.Tests/` — unit tests for `FertilityGrassMapper`.
+- `TallGrassForFertility/src/TallGrassForFertilityModSystem.cs` — server-only `ModSystem` & Harmony patches (`ConcurrentDictionary` block ID cache + `ValidatePatchTargets`).
+- `TallGrassForFertility.Tests/` — xUnit tests (`coverlet.collector` `6.0.4`, `TallGrassForFertility.sln`).
 
 See also: `mem:tech_stack`, `mem:suggested_commands`, `mem:conventions`, `mem:task_completion`.
