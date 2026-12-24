@@ -1,0 +1,82 @@
+<p><strong>Tall Grass For Fertility</strong> makes tall grass height match the fertility of the soil underneath during world generation and when regrowing after being cut with a knife—with zero ongoing tick overhead.</p>
+
+<p><em>Universal mod (clean 1.23 side isolation). Built and verified on Vintage Story <strong>1.22.7</strong> and <strong>1.23.0-pre.3</strong>.</em></p>
+
+<hr>
+
+<h2>Features</h2>
+<ul>
+  <li><strong>Fertility-matched grass height:</strong> Automatically scales tall grass from <em>very short</em> on barren soil up to <em>tall / very tall</em> on high fertility soil and terra preta.</li>
+  <li><strong>Zero ongoing tick overhead:</strong> Regrowth hooks into vanilla's single <code>BlockEntityTransient</code> transition after 200 in-game hours (above 8°C).</li>
+  <li><strong>Full worldgen coverage:</strong> Handles initial terrain grass, soil deposits generated afterward (<code>soil-compost-*</code>), and caps decorative block patches without erasing shorter flavor clumps.</li>
+  <li><strong>Safe &amp; non-invasive:</strong> Leaves farmland (<code>farmland-*</code>), non-soil blocks, scythe/hand air breaks, and pre-existing grass in old chunks untouched.</li>
+  <li><strong>Optional Fertility Map Overlay:</strong> Toggleable <em>Fertility (Debug)</em> layer in the World Map (<code>M</code>), <strong>off by default</strong>, with hover tooltips showing soil fertility and block code. No config file required.</li>
+</ul>
+
+<h2>Soil → Tall Grass Mapping</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Soil Block (<code>soil-{fertility}-*</code>)</th>
+      <th>In-Game Name</th>
+      <th>Fertility</th>
+      <th>Target Grass Stage</th>
+      <th>Worldgen Patch Cap</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>verylow</code></td>
+      <td>Barren soil</td>
+      <td>100</td>
+      <td><code>veryshort</code></td>
+      <td><code>veryshort</code></td>
+    </tr>
+    <tr>
+      <td><code>low</code></td>
+      <td>Low fertility soil</td>
+      <td>150</td>
+      <td><code>short</code></td>
+      <td><code>short</code></td>
+    </tr>
+    <tr>
+      <td><code>medium</code></td>
+      <td>Medium fertility soil</td>
+      <td>200</td>
+      <td><code>medium</code></td>
+      <td><code>medium</code></td>
+    </tr>
+    <tr>
+      <td><code>compost</code></td>
+      <td><strong>High fertility soil</strong></td>
+      <td>250</td>
+      <td><strong><code>tall</code> or <code>verytall</code> (50/50)</strong></td>
+      <td><code>verytall</code></td>
+    </tr>
+    <tr>
+      <td><code>high</code></td>
+      <td><strong>Terra preta</strong></td>
+      <td>300</td>
+      <td><code>verytall</code></td>
+      <td><code>verytall</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Installation</h2>
+<ol>
+  <li>Download <code>TallGrassForFertility.zip</code>.</li>
+  <li>Place it into your Vintage Story <code>Mods</code> folder (do not extract it).</li>
+  <li>Enable <strong>Tall Grass For Fertility</strong> in the Mod Manager.</li>
+</ol>
+
+<h2>Compatibility</h2>
+<ul>
+  <li><strong>Vintage Story 1.22.7</strong> &amp; <strong>1.23.0-pre.3</strong> (<code>net10.0</code>).</li>
+  <li>Works on existing saves (regrowth applies the next time tall grass is cut with a knife; worldgen applies to newly generated chunks).</li>
+  <li>Unknown soil fertility types or custom tall grass stages from other mods are safely left untouched.</li>
+  <li>All Harmony patches are scoped to <code>tallgrassforfertility</code> and unpatched cleanly on unload.</li>
+</ul>
+
+<h2>License</h2>
+<p>Code: MIT License (see <code>LICENSE</code>). Author: <strong>FNXR</strong>.</p>
