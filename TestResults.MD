@@ -29,11 +29,15 @@
 3. `FertilityGrassMapper.cs:131` (`fertility.Length > 0` → `> 1`): no valid fertility code (`verylow`, `low`, `medium`, `compost`, `high`) has length 1, so 1-char strings still hit `default:` and return `false`.
 4. `FertilityGrassMapper.cs:144` (`return -1` → `return 0` in `GetStageRank`): `TryCapStage` checks `currentRank <= maxRank`; since every valid `maxRank >= 0`, mapping unknown `currentStage` to `0` still yields `0 <= maxRank == true` and returns `false`.
 
-## Live In-Game Gameplay Verification (Temp Probe `tgffprobe` on VS `1.23.0-pre.3` Server)
-- **SUMMARY**: **14 passed, 0 failed** (`server-main.log` lines 388–402, run `20261224_195543_9242cc84`).
-- **Regrowth (`BlockEntityTransient.tryTransition`)**: `verylow→veryshort`, `low→short`, `medium→medium`, `high→verytall`, `farmland-moist-high→medium` (vanilla untouched), `compost` (30 trials: `tall=18`, `verytall=12`, `other=0`).
-- **Worldgen Pass 2 (`BlockRequireFertileGround.TryPlaceBlockForWorldGen`)**: `verylow→veryshort`, `low→short`, `medium→medium`, `compost→verytall`, `high→verytall`, plus `veryshort` on `medium` preserved as `veryshort`.
-- **Worldgen Pass 1 + Pass 2 (fresh 3×3 chunk columns around spawn)**: `scanned=832`, `mismatched=0`, `pairs=[low->short, 827], [low->veryshort, 5]`.
+## Live In-Game Gameplay Verification (Temp Probe `tgffprobe`)
+- **VS `1.23.0-pre.3` server** (`20261224_195543_9242cc84`, `server-main.log:388-402`): **14 passed, 0 failed**.
+  - Regrowth (`tryTransition`): `verylow→veryshort`, `low→short`, `medium→medium`, `high→verytall`, `farmland-moist-high→medium` (untouched), `compost` (30 trials: `tall=18`, `verytall=12`, `other=0`).
+  - Pass 2 (`TryPlaceBlockForWorldGen`): all 5 soils capped accurately; `veryshort` on `medium` preserved.
+  - Fresh 3×3 spawn chunk scan: `scanned=832`, `mismatched=0`, `pairs=[low->short, 827], [low->veryshort, 5]`.
+- **VS `1.22.7` server + real `+210h` clock advance** (`20261224_195825_fed8e709`, `server-main.log:246-270`): **21 passed, 0 failed** (`SUMMARY-210H: passed=6, failed=0`).
+  - Real `Calendar.Add(210f)` (`36.33d → 45.08d`, `temp=10.5°C`) + `BlockEntityTransient.CheckTransition`: `verylow→veryshort`, `low→short`, `medium→medium`, `compost→tall` (`tall|verytall`), `high→verytall`, `farmland-moist-high→medium` (untouched).
+  - Regrowth `compost` (30 trials): `tall=15`, `verytall=15`, `other=0`.
+  - Fresh 3×3 spawn chunk scan: `scanned=346`, `mismatched=0`, `pairs=[medium->medium, 346]`.
 
 ## Manual Visual Check (Optional)
-- In-game visual inspection of rendered grass heights and real 200h in-game clock tick wait (`time add 210h`) on a client window.
+- Purely visual client check of rendered grass blade heights in a GUI window.
