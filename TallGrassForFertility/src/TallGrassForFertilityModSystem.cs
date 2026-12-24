@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Concurrent;
 using HarmonyLib;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
@@ -11,6 +13,7 @@ public sealed class TallGrassForFertilityModSystem : ModSystem
 {
     private Harmony? _harmony;
     private string? _harmonyId;
+    private static readonly ConcurrentDictionary<(string Domain, string Stage, string Cover), int> BlockIdCache = new();
     internal static ICoreServerAPI? ServerApi { get; private set; }
 
     public override bool ShouldLoad(EnumAppSide forSide) => forSide == EnumAppSide.Server;
@@ -18,6 +21,10 @@ public sealed class TallGrassForFertilityModSystem : ModSystem
     public override void StartServerSide(ICoreServerAPI api)
     {
         ServerApi = api;
+        BlockIdCache.Clear();
+
+        ValidatePatchTargets(api);
+
         _harmonyId = Mod?.Info?.ModID ?? "tallgrassforfertility";
         _harmony = new Harmony(_harmonyId);
         _harmony.PatchAll(typeof(TallGrassForFertilityModSystem).Assembly);
@@ -31,8 +38,34 @@ public sealed class TallGrassForFertilityModSystem : ModSystem
         }
         _harmony = null;
         _harmonyId = null;
+        BlockIdCache.Clear();
         ServerApi = null;
         base.Dispose();
+    }
+
+    internal static int GetCachedTallGrassBlockId(ICoreServerAPI api, string domain, string stage, string cover)
+    {
+        return BlockIdCache.GetOrAdd((domain, stage, cover), key =>
+        {
+            string code = FertilityGrassMapper.BuildTallGrassCode(key.Domain, key.Stage, key.Cover);
+            Block? replacement = api.World.GetBlock(new AssetLocation(code));
+            return replacement?.BlockId ?? 0;
+        });
+    }
+
+    private static void ValidatePatchTargets(ICoreServerAPI api)
+    {
+        string[] requiredFields = ["api", "rnd", "mapheight"];
+        foreach (string fieldName in requiredFields)
+        {
+            if (AccessTools.Field(typeof(GenBlockLayers), fieldName) == null)
+            {
+                api.Logger.Error(
+                    "[tallgrassforfertility] Expected private field '{0}' not found on {1}. Vintage Story internals may have changed.",
+                    fieldName,
+                    typeof(GenBlockLayers).FullName);
+            }
+        }
     }
 }
 
@@ -130,11 +163,10 @@ internal static class GenBlockLayersPlaceTallGrassPatch
         }
 
         string cover = placedBlock.Variant.TryGetValue("cover", out string? c) && !string.IsNullOrEmpty(c) ? c : "free";
-        string code = FertilityGrassMapper.BuildTallGrassCode(placedBlock.Code.Domain, targetStage, cover);
-        Block? replacement = ___api.World.GetBlock(new AssetLocation(code));
-        if (replacement != null)
+        int replacementId = TallGrassForFertilityModSystem.GetCachedTallGrassBlockId(___api, placedBlock.Code.Domain, targetStage, cover);
+        if (replacementId != 0)
         {
-            chunks[grassChunkIndex].Data[grassLocalIndex] = replacement.BlockId;
+            chunks[grassChunkIndex].Data[grassLocalIndex] = replacementId;
         }
     }
 }
@@ -176,11 +208,10 @@ internal static class BlockRequireFertileGroundTryPlacePatch
         }
 
         string cover = __instance.Variant.TryGetValue("cover", out string? c) && !string.IsNullOrEmpty(c) ? c : "free";
-        string code = FertilityGrassMapper.BuildTallGrassCode(__instance.Code.Domain, cappedStage, cover);
-        Block? replacement = api.World.GetBlock(new AssetLocation(code));
-        if (replacement != null)
+        int replacementId = TallGrassForFertilityModSystem.GetCachedTallGrassBlockId(api, __instance.Code.Domain, cappedStage, cover);
+        if (replacementId != 0)
         {
-            blockAccessor.SetBlock(replacement.BlockId, pos, 1);
+            blockAccessor.SetBlock(replacementId, pos, 1);
         }
     }
 }

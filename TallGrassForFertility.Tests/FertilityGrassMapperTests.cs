@@ -87,4 +87,58 @@ public class FertilityGrassMapperTests
         Assert.Equal("game:tallgrass-short-snow2", FertilityGrassMapper.BuildTallGrassCode("game", "short", "snow2"));
         Assert.Equal("game:tallgrass-tall-free", FertilityGrassMapper.BuildTallGrassCode("", "tall", ""));
     }
+
+    [Theory]
+    [InlineData("soil-verylow-normal", "veryshort")]
+    [InlineData("soil-low-normal", "short")]
+    [InlineData("soil-medium-normal", "medium")]
+    [InlineData("soil-compost-normal", "verytall")]
+    [InlineData("soil-high-normal", "verytall")]
+    public void TryGetMaxStage_ReturnsExpectedCap(string soilCode, string expectedMax)
+    {
+        bool ok = FertilityGrassMapper.TryGetMaxStage(soilCode, out string maxStage);
+
+        Assert.True(ok);
+        Assert.Equal(expectedMax, maxStage);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("farmland-dry-high")]
+    [InlineData("soil-unknown-normal")]
+    [InlineData("soil-")]
+    [InlineData("soil--normal")]
+    public void TryGetMaxStage_RejectsInvalidAndUnknown(string? soilCode)
+    {
+        bool ok = FertilityGrassMapper.TryGetMaxStage(soilCode, out string maxStage);
+
+        Assert.False(ok);
+        Assert.Equal(string.Empty, maxStage);
+    }
+
+    [Theory]
+    [InlineData(":soil-low-normal", "short")]
+    [InlineData("soil-low", "short")]
+    [InlineData("game:soil-high", "verytall")]
+    public void TryGetTargetStage_HandlesEdgeCodeFormats(string soilCode, string expectedStage)
+    {
+        bool ok = FertilityGrassMapper.TryGetTargetStage(soilCode, () => 0.0, out string stage);
+
+        Assert.True(ok);
+        Assert.Equal(expectedStage, stage);
+    }
+
+    [Theory]
+    [InlineData("soil-low-normal", null)]
+    [InlineData("soil-low-normal", "")]
+    [InlineData("soil-low-normal", "eaten")]
+    [InlineData("soil-low-normal", "customstage")]
+    public void TryCapStage_RejectsMissingOrUnknownCurrentStage(string soilCode, string? currentStage)
+    {
+        bool capped = FertilityGrassMapper.TryCapStage(soilCode, currentStage, out string result);
+
+        Assert.False(capped);
+        Assert.Equal(string.Empty, result);
+    }
 }

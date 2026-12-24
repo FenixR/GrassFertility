@@ -32,4 +32,8 @@
     <None Include="modinfo.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <Target Name="PackageMod" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <ZipDirectory SourceDirectory="$(OutputPath)" DestinationFile="$(ProjectDir)bin\$(Configuration)\$(TargetFramework)\TallGrassForFertility.zip" Overwrite="true" />
+  </Target>
+
 </Project>
