@@ -9,10 +9,10 @@
 - `dotnet test TallGrassForFertility.sln --no-restore --collect:"XPlat Code Coverage"` (`coverlet.collector` `6.0.4`, offline NuGet cache):
   - **Passed: 50, Failed: 0, Skipped: 0, Total: 50** (39 ms)
 
-## Smoke Tests (`vs_run_smoke_test`, `TallGrassForFertility.zip`, `buildCode: false`)
-- **Client (`side: "Universal"`)** VS `1.23.0-pre.3`: **PASS** (24.10s, Exit 0, TargetErrors: 0, TargetWarnings: 0, BackgroundErrors: 0, BackgroundWarnings: 0, Crashes: 0)
-- **Server** VS `1.23.0-pre.3`: **PASS** (18.71s, Exit 0, TargetErrors: 0, TargetWarnings: 0, BackgroundErrors: 0, Crashes: 0)
-- **Server** VS `1.22.7`: **PASS** (19.98s, Exit 0, TargetErrors: 0, TargetWarnings: 0, BackgroundErrors: 0, Crashes: 0)
+## Smoke Tests (`vs_run_smoke_test`, `TallGrassForFertility.zip`, `side: "Universal"`, `buildCode: false`)
+- **Client** VS `1.23.0-pre.3`: **PASS** (24.10s, Exit 0, TargetErrors: 0, TargetWarnings: 0, BackgroundErrors: 0, BackgroundWarnings: 0, Crashes: 0)
+- **Server** VS `1.23.0-pre.3`: **PASS** (19.49s, Exit 0, TargetErrors: 0, TargetWarnings: 0, BackgroundErrors: 0, Crashes: 0)
+- **Server** VS `1.22.7`: **PASS** (20.27s, Exit 0, TargetErrors: 0, TargetWarnings: 0, BackgroundErrors: 0, Crashes: 0)
 - `ValidatePatchTargets` confirmed `GenBlockLayers` private fields (`api`, `rnd`, `mapheight`) present on both versions with zero error logs.
 
 ## `/ub-mode` Review
