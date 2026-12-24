@@ -4,6 +4,7 @@
 - **Mod ID:** `tallgrassforfertility`
 - **C# Namespace:** `TallGrassForFertility`
 - **Author:** FNXR
+- **Repository:** `https://github.com/FenixR/GrassFertility`
 - **Target Game Versions:** Vintage Story `1.22.7` & `1.23.0-pre.3` (`net10.0`)
 - **Side:** `Universal` (gameplay logic in server-only `ModSystem`; optional off-by-default map overlay in client-only `ModSystem`)
 - **Status:** Implemented (`dev`)

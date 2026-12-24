@@ -10,3 +10,13 @@ docs/
 TestResults/
 .metrics/
 target/
+_notes/
+scratch/
+cache/
+References/
+Reports/
+.env
+*.key
+.ps_local_history
+researcher/
+.agents/statusline-*.json
