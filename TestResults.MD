@@ -18,16 +18,12 @@
 ## `/ub-mode` Review
 - **crapper** (`TallGrassForFertility/src TallGrassForFertility.Tests` via `TallGrassForFertility.sln`):
   - `FertilityGrassMapper`: `TryGetTargetStage` (CC=9, **100.0%**, CRAP **9.0**), `TryGetMaxStage` (CC=8, **100.0%**, CRAP **8.0**), `TryCapStage` (CC=6, **100.0%**, CRAP **6.0**), `TryExtractSoilFertility` (CC=5, **100.0%**, CRAP **5.0**), `BuildTallGrassCode` (CC=3, **100.0%**, CRAP **3.0**), `GetStageRank` (CC=3, **100.0%**, CRAP **3.0**).
-  - `TallGrassForFertilityModSystem`: `ShouldLoad` (CC=1), `StartServerSide` (CC=2), `Dispose` (CC=2), `GetCachedTallGrassBlockId` (CC=2), `ValidatePatchTargets` (CC=3) — 0% unit coverage (VS runtime lifecycle).
-  - Harmony patches: `GenBlockLayersPlaceTallGrassPatch.Postfix` (CC=14), `BlockRequireFertileGroundTryPlacePatch.Postfix` (CC=11), `BlockEntityTransientTryTransitionPatch.Prefix` (CC=10) — 0% unit coverage (VS runtime hooks; verified loaded via headless server smoke tests).
-- **dryer**: **PASS** — No duplicate candidates found.
-- **mutator**: **35 Killed / 0 Non-Equivalent Survived / 52 Uncovered / 4 Unkillable** (raw tool output: `35 Killed / 4 Survived / 52 Uncovered`, 89.7% score; all 52 uncovered sites live inside VS runtime hooks in `TallGrassForFertilityModSystem.cs`).
+  - Runtime classes (`TallGrassForFertilityModSystem`, `TallGrassForFertilityClientModSystem`, `FertilityMapLayer`, Harmony patches): 0% unit coverage (verified via live client/server play + headless smoke/probe tests).
+- **dryer**: 1 structural override pair (`FertilityMapOverlayClient.cs:119-123` `Dispose` vs `125-129` `OnShutDown`, both calling `ClearTextures()` + `base.*()`).
+- **mutator**: **38 Killed / 0 Non-Equivalent Survived / 174 Uncovered / 1 Unkillable** (raw tool output: `38 Killed / 1 Survived / 174 Uncovered`, **97.4%** score; uncovered sites are inside VS runtime hooks and `FertilityMapLayer`).
 
-### `Unkillable` (Equivalent Mutant) Proofs
+### `Unkillable` (Equivalent Mutant) Proof
 1. `FertilityGrassMapper.cs:111` (`false -> true` when `string.IsNullOrEmpty(soilBlockCode)`): if `TryExtractSoilFertility` returns `true` with `fertility = ""`, both callers (`TryGetTargetStage`, `TryGetMaxStage`) hit the `default:` switch arm and still return `false`.
-2. `FertilityGrassMapper.cs:131` (`fertility.Length > 0` → `>= 0`): `fertility = ""` still hits `default:` in both callers and returns `false`.
-3. `FertilityGrassMapper.cs:131` (`fertility.Length > 0` → `> 1`): no valid fertility code (`verylow`, `low`, `medium`, `compost`, `high`) has length 1, so 1-char strings still hit `default:` and return `false`.
-4. `FertilityGrassMapper.cs:144` (`return -1` → `return 0` in `GetStageRank`): `TryCapStage` checks `currentRank <= maxRank`; since every valid `maxRank >= 0`, mapping unknown `currentStage` to `0` still yields `0 <= maxRank == true` and returns `false`.
 
 ## Live In-Game Gameplay Verification (Temp Probe `tgffprobe`)
 - **VS `1.23.0-pre.3` server** (`20261224_195543_9242cc84`, `server-main.log:388-402`): **14 passed, 0 failed**.

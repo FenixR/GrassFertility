@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using HarmonyLib;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
@@ -18,6 +19,8 @@ public sealed class TallGrassForFertilityModSystem : ModSystem
 
     public override bool ShouldLoad(EnumAppSide forSide) => forSide == EnumAppSide.Server;
 
+    public override double ExecuteOrder() => 0.3;
+
     public override void StartServerSide(ICoreServerAPI api)
     {
         ServerApi = api;
@@ -28,6 +31,96 @@ public sealed class TallGrassForFertilityModSystem : ModSystem
         _harmonyId = Mod?.Info?.ModID ?? "tallgrassforfertility";
         _harmony = new Harmony(_harmonyId);
         _harmony.PatchAll(typeof(TallGrassForFertilityModSystem).Assembly);
+
+        api.Event.ChunkColumnGeneration(SyncGrassToSoilAfterDeposits, EnumWorldGenPass.Vegetation, "standard");
+    }
+
+    private static void SyncGrassToSoilAfterDeposits(IChunkColumnGenerateRequest request)
+    {
+        ICoreServerAPI? api = ServerApi;
+        if (api == null || request.Chunks == null || request.Chunks.Length == 0)
+        {
+            return;
+        }
+
+        IServerChunk[] chunks = request.Chunks;
+        ushort[]? rainHeightMap = chunks[0].MapChunk?.RainHeightMap;
+        if (rainHeightMap == null)
+        {
+            return;
+        }
+
+        const int chunkSize = 32;
+        int maxY = chunks.Length * chunkSize - 1;
+        IList<Block> blocks = api.World.Blocks;
+        if (blocks.Count == 0)
+        {
+            return;
+        }
+
+        for (int lz = 0; lz < chunkSize; lz++)
+        {
+            for (int lx = 0; lx < chunkSize; lx++)
+            {
+                int y = rainHeightMap[lz * chunkSize + lx];
+                if (y < 1 || y >= maxY)
+                {
+                    continue;
+                }
+
+                int grassY = y + 1;
+                int grassChunkIndex = grassY / chunkSize;
+                int grassLocalIndex = (chunkSize * (grassY % chunkSize) + lz) * chunkSize + lx;
+                int placedId = chunks[grassChunkIndex].Data[grassLocalIndex];
+                if (placedId <= 0 || placedId >= blocks.Count)
+                {
+                    continue;
+                }
+
+                Block? placedBlock = blocks[placedId];
+                if (placedBlock == null || placedBlock.FirstCodePart() != "tallgrass")
+                {
+                    continue;
+                }
+
+                if (!placedBlock.Variant.TryGetValue("tallgrass", out string? currentStage) || currentStage == "eaten")
+                {
+                    continue;
+                }
+
+                int soilId = chunks[y / chunkSize].Data[(chunkSize * (y % chunkSize) + lz) * chunkSize + lx];
+                if (soilId <= 0 || soilId >= blocks.Count)
+                {
+                    continue;
+                }
+
+                Block? soilBlock = blocks[soilId];
+                if (soilBlock?.Code == null)
+                {
+                    continue;
+                }
+
+                if (!FertilityGrassMapper.TryGetTargetStage(soilBlock.Code.Path, () => api.World.Rand.NextDouble(), out string targetStage))
+                {
+                    continue;
+                }
+
+                // Skip re-rolling compost grass already set to tall or verytall by Pass 1.
+                if (string.Equals(currentStage, targetStage, StringComparison.Ordinal) ||
+                    (soilBlock.Code.Path.StartsWith("soil-compost-", StringComparison.Ordinal) &&
+                     (currentStage == "tall" || currentStage == "verytall")))
+                {
+                    continue;
+                }
+
+                string cover = placedBlock.Variant.TryGetValue("cover", out string? c) && !string.IsNullOrEmpty(c) ? c : "free";
+                int replacementId = GetCachedTallGrassBlockId(api, placedBlock.Code.Domain, targetStage, cover);
+                if (replacementId != 0)
+                {
+                    chunks[grassChunkIndex].Data[grassLocalIndex] = replacementId;
+                }
+            }
+        }
     }
 
     public override void Dispose()
